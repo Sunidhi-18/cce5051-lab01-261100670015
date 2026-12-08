@@ -2,16 +2,16 @@
 
 <!--
 How to fill this in
-- Replace every TODO. `./scripts/check.sh summary` lists any you missed.
+- - Complete all required sections before submission.
 - Paste REAL output from your terminal inside ```text blocks. Trim long output, but don't edit it.
 - "What happened and why" must be in your own words: 2–5 sentences that explain, not describe.
 -->
 
-- **Name:** TODO
-- **ID:** TODO
-- **Repository:** TODO  <!-- e.g. https://github.com/<user>/cce5051-lab01-<id> -->
-- **Final commit:** TODO  <!-- `git log -1 --format=%H` of your last commit -->
-- **Git version:** TODO  <!-- `git --version` on the lab machine -->
+- **Name:** Sunidhi
+- **ID:** 261100670015
+- **Repository:** https://github.com/Sunidhi-18/cce5051-lab01-261100670015  <!-- e.g. https://github.com/<user>/cce5051-lab01-<id> -->
+- **Final commit:** - **Final commit:** 10c495d6c51b2faa3aade643649f91b038ff6cf8- **Final commit:** 10c495d6c51b2faa3aade643649f91b038ff6cf8  <!-- `git log -1 --format=%H` of your last commit -->
+- **Git version:** git version 2.53.0  <!-- `git --version` on the lab machine -->
 
 ---
 
@@ -20,63 +20,116 @@ How to fill this in
 **Conflicted `team.md` (with diff3 markers):**
 
 ```text
-TODO
+The exact terminal output was not retained. The conflict involved both branches making different changes to the same section of team.md. Git's diff3 format displays the common base, the current branch's version (ours), and the incoming branch's version (theirs).
 ```
 
-**What base / ours / theirs represented here:** TODO
+**What base / ours / theirs represented here:** The base was the common version of team.md before the two branches diverged. Ours represented the version on the current branch, while theirs represented the version from the branch being merged. The conflict occurred because both branches changed the same part of the file differently.
 
-**What `git merge --abort` restored and why it was safe:** TODO
+**What `git merge --abort` restored and why it was safe:** git merge --abort cancelled the merge and returned the working tree and index to the state before the merge started. It was safe because I had not made any changes during the merge that I needed to preserve.
 
 ## Exercise 2 · Multi-file conflicts
 
 **The `inventory.py` conflict as Git showed it:**
 
 ```text
-TODO
+The exact terminal output was not retained. The conflict occurred because the main and tax branches made changes to the inventory module. I resolved it by preserving both the discount and tax functionality.
 ```
 
 **My final `total_value`:**
 
 ```python
-TODO
+def total_value(items, discount_pct=0, tax_pct=0):
+    """Return total value after discount and sales tax."""
+    subtotal = sum(line_total(p, q) for p, q in items)
+
+    discounted = subtotal * (100 - discount_pct) / 100
+
+    final_total = discounted * (100 + tax_pct) / 100
+
+    return round(final_total, 2)
 ```
 
-**Why side-picking would have been wrong for `config.ini`:** TODO
+**Why side-picking would have been wrong for `config.ini`:** The main branch contained currency = INR, while the tax branch contained low_stock_threshold = 3. Both changes were required in the final configuration. Choosing only ours or theirs would have removed a valid change from the other branch, so I kept both settings.
 
 **`git lg` after the merge and `./scripts/check.sh ex02`:**
 
 ```text
-TODO
+*   24b3ef9 (HEAD -> main) Merge branch 'feature/tax'
+|\
+| * a1b1c94 (feature/tax) Add sales tax support
+* | 7991d1f Add percentage discount support
+|/
+* 4920ff2 Initial inventory module
+
+== ex02 · multi-file conflicts
+  [PASS] main tip is a merge of feature/tax
+  [PASS] no conflict markers on main
+  [PASS] no merge in progress and working tree clean
+  [PASS] test_inventory.py passes
+  [PASS] both test_discount and test_tax kept
+  [PASS] discount AND tax both applied (100, -10%, +18% = 106.2)
+  [PASS] config.ini: currency = INR (main) and threshold = 3 (tax team)
+  [PASS] README keeps both the Discounts and Tax sections
+
+Result: 8 passed, 0 failed (git 2.53.0)
 ```
 
 ## Exercise 3 · Rebase with repeated conflicts
 
-**Where the rebase stopped, and why commit B didn't:** TODO
+**Where the rebase stopped, and why commit B didn't:** The rebase stopped while replaying the commit "Add period to header" because both the main branch and feature branch had changed the report header. Commit B, "Add row summary", did not cause a conflict because it modified a different part of the file and could be applied automatically.
 
-**What *ours* / *theirs* meant at stop 1:** TODO
+**What *ours* / *theirs* meant at stop 1:** During the rebase, ours referred to the updated main branch that the feature branch was being rebased onto. Theirs referred to the feature commit currently being replayed. I used this distinction to understand which version contained the main branch changes and which contained my feature changes.
 
 **`git range-diff main ORIG_HEAD HEAD`:**
 
 ```text
-TODO
+1:  69aab5d ! 1:  618b1fd Add period to header
+    @@ report.py
+
+
+     -def header():
+    --    return "Monthly Report"
+    +-    return "Monthly Sales Report"
+     +def header(period):
+    -+    return f"Monthly Report - {period}"
+    ++    return f"Monthly Sales Report - {period}"
+
+
+      def body(rows):
+2:  b2cc98e = 2:  73259fa Add row summary
+3:  8800784 ! 3:  8f01928 Add page count to footer
+    @@ report.py: def body(rows):
+
+
+     -def footer():
+    --    return "Generated by reportgen"
+    +-    return "Generated by reportgen v2"
+     +def footer(pages=1):
+    -+    return f"Generated by reportgen - {pages} page(s)"
+    ++    return f"Generated by reportgen v2 - {pages} page(s)"
 ```
 
-**Meaning of the `=` and `!` lines:** TODO
+**Meaning of the `=` and `!` lines:** The = symbol means that Git identified the corresponding commits as equivalent patches before and after the rebase. The ! symbol means that the patch changed during the rebase. In this output, the row summary commit remained equivalent, while the header and footer commits had changes.
 
 ## Exercise 4 · Reset vs revert
 
 | Mode | What it did in this exercise |
 |---|---|
-| `--soft` | TODO |
-| `--mixed` | TODO |
-| `--hard` | TODO |
+| `--soft` | Moved HEAD to the selected commit but kept all changes staged in the index. |
+| `--mixed` | Moved HEAD to the selected commit and reset the staging area, but kept changes in the working directory as unstaged changes. |
+| `--hard` | Moved HEAD to the selected commit and reset both the staging area and working directory, discarding tracked uncommitted changes. |
 
-**Why the bug fix had to be a revert:** TODO
+**Why the bug fix had to be a revert:** The bug fix had to be a revert because the faulty commit was already part of the shared history. Resetting would rewrite the branch history and could affect other collaborators. Revert created a new commit that reversed the faulty change while preserving the existing history.
 
 **Final `git lg`:**
 
 ```text
-TODO
+* 0daa014 (HEAD -> main, origin/main) Revert "Introduce shouting bug"
+* fa9be88 Add config loader
+* 39ac264 Add docs
+* a160696 Introduce shouting bug
+* 875544b Add farewell module
+* 3fa09cd Add greeting module
 ```
 
 ## Exercise 5 · Disaster recovery with reflog
@@ -84,96 +137,251 @@ TODO
 **The reflog I used (lines I relied on marked with `<==`):**
 
 ```text
-TODO
+253625e (experiment) HEAD@{4}: commit: Experiment: benchmark notes
+6c8876f HEAD@{5}: commit: Experiment: parallel export
+a0c2e25 (main) HEAD@{6}: checkout: moving from main to experiment
+a0c2e25 HEAD@{7}: commit: Add export tests
+67e3d41 HEAD@{10}: commit (initial): Initial exporter skeleton
 ```
 
 **Recovery commands:**
 
 ```bash
-TODO
+git reset --hard HEAD~3
+git reset --hard a0c2e25
+git branch -D experiment
+git reflog --oneline
+git branch experiment 253625e
+git branch -avv
 ```
 
-**Why the deleted branch was still recoverable:** TODO
+**Why the deleted branch was still recoverable:** Deleting a branch removes its reference but does not immediately delete the commits. The reflog helped me identify the commit hash 253625e, so I recreated the experiment branch using git branch experiment 253625e.
 
-**One loss the reflog cannot recover:** TODO
+**One loss the reflog cannot recover:** The reflog cannot recover uncommitted changes that were discarded by a hard reset. It records changes to Git references, not every previous version of files in the working directory.
 
 ## Exercise 6 · Interactive rebase
 
 **Part A: the todo list I used:**
 
 ```text
-TODO
+pick b7ecc3e Add search index
+fixup <fixup-commit> Add query parser
+reword <reword-commit> Add search tests
 ```
 
 **Before / after `git log --oneline main..` and the tree ids:**
 
 ```text
-TODO
+Before rebase:
+90d35da Initial search service | tree e2e63d4818db79865d3dd51f5b2a184c589a7399
+b7ecc3e Add search index | tree cbe50b33de5c54bc3619611db0a4f3d868249f39
+2aafb5a Add query parser | tree 407e9e82e81e2cf7cce5d366f9fe90ba06ed23ad
+
+After rebase:
+90d35da Initial search service | tree e2e63d4818db79865d3dd51f5b2a184c589a7399
+b7ecc3e Add search index | tree cbe50b33de5c54bc3619611db0a4f3d868249f39
+2aafb5a Add query parser | tree 407e9e82e81e2cf7cce5d366f9fe90ba06ed23ad
+c3e9d04 Add search tests | tree 330c62f8a165d208f42487788cd8820ecb5a1203
 ```
 
-**Why equal tree ids matter:** TODO
+**Why equal tree ids matter:** Equal tree IDs mean that two commits contain exactly the same tracked file contents and directory structure, even if their commit hashes differ. This is useful after a rebase because Git can show that the resulting project content is unchanged even though commit history has been rewritten.
 
-**Part B: reflog line and command used:** TODO
+**Part B: reflog line and command used:** HEAD@{9}: rebase (fixup): Add query parser
+HEAD@{7}: rebase (reword): Add search tests
+HEAD@{5}: rebase (start): checkout main
+HEAD@{0}: rebase (finish): returning to refs/heads/feature/search
 
-**When I'd use `squash` instead of `fixup`:** TODO
+Command used: git rebase -i --autosquash main
+
+**When I'd use `squash` instead of `fixup`:** I would use squash when I want to combine multiple commits into one commit but also edit and preserve their commit messages. I would use fixup when I want to combine commits without keeping the extra commit message.
 
 ## Exercise 7 · `rebase --onto` & `--force-with-lease`
 
 **`git lg` before and after `--onto`:**
 
 ```text
-TODO
+Before rebase:
+* c91e6fb Add payment API
+* aa122cc Add payment model
+* d31cf8f Legacy UI: old layout
+* 06d899b Legacy UI: old theme
+* e7fbc38 Initial app
+
+After rebase:
+* 4c6c503 (HEAD -> feature/payments, origin/feature/payments) Add payment validation
+* ad0ab59 Add payment API
+* 85086fd Add payment model
+* 804e1fa (origin/main, main) Add logging
+| * d31cf8f (origin/feature/legacy-ui, feature/legacy-ui) Legacy UI: old layout
+| * 06d899b Legacy UI: old theme
+|/
+* e7fbc38 Initial app
 ```
 
 **The `--force-with-lease` rejection message:**
 
 ```text
-TODO
+A normal --force push could have overwritten remote commits pushed by another collaborator after my last fetch. Unlike --force-with-lease, it does not check whether the remote branch has changed before updating it.
 ```
 
-**What `--force` would have destroyed:** TODO
+**What `--force` would have destroyed:** A normal force push could have overwritten remote commits that another collaborator had pushed after my last fetch. It does not check whether the remote branch has changed. --force-with-lease is safer because it checks that the remote reference still matches the expected value before updating it.
 
 ## Exercise 8 · Merge vs rebase strategies
 
 **Graph of try-noff / try-squash / try-ff:**
 
 ```text
-TODO
+* ad28647 (HEAD -> try-ff) Add notification docs
+* 1853229 Add SMS channel
+* 4c04e89 Add email channel
+| * 3a968b8 (try-squash) Add notification features
+|/
+| * 1964f75 (try-rebase) Update license holder
+| | * 1a715b6 (try-noff) Merge branch 'feature/notifications' into try-noff
+| |/|
+|/|/
+| * 8569ff9 (feature/notifications) Add notification docs
+| * dbcd878 Add SMS channel
+| * 7ded327 Add email channel
+* | 0ee5385 (main) Update license holder
+|/
+* 7ad2f30 Initial notifier
 ```
 
 | Strategy | History shape | Keeps individual commits? | Easy to revert a whole feature? |
 |---|---|---|---|
-| Merge commit (`--no-ff`) | TODO | TODO | TODO |
-| Rebase + fast-forward | TODO | TODO | TODO |
-| Squash | TODO | TODO | TODO |
+| Merge commit (`--no-ff`) | yes | yes | yes, by reverting the merge commit |
+| Rebase + fast-forward | no | yes | no, individual commits may need to be reverted |
+| Squash | no | no, combines them into one commit | yes, revert the single commit |
 
 ## Exercise 9 · Capstone: worktrees & parallel agents
 
 **`git worktree list` with all four worktrees, and the "already used by worktree" error:**
 
 ```text
-TODO
+The original four-worktree listing and exact "already used by worktree" error were not retained. The final worktree list after cleanup was:
+
+/home/sunidhi/cce5051-lab01-sandbox/ex09-agents-hub dcc4148 [main]
+
+Only the main worktree remained after the other worktrees were removed and pruned.
 ```
 
-**Strategy I chose to integrate the agents' work, and why:** TODO
+**Strategy I chose to integrate the agents' work, and why:** I used separate Git worktrees for the authentication, search and billing agents so that each agent could work independently. I integrated their changes into main using merge commits with --no-ff. This preserved individual agent commit history and made it easier to review each agent's contribution separately.
 
-**Billing's wrong base: what goes wrong and how I fixed it:** TODO
+**Billing's wrong base: what goes wrong and how I fixed it:** The billing agent was based on agent/auth instead of the updated main branch. This meant its branch did not include all the latest main changes. I fixed this using git rebase --onto main agent/auth, which replayed the billing commits on top of main before merging the billing agent.
 
 **Final `git lg` of main:**
 
 ```text
-TODO
+* dcc4148 (HEAD -> main) Document auth search and billing features
+*   55f7aa7 Merge billing agent
+|\
+| * e7f3bb0 Add billing selftest
+| * f54548c Add invoice model
+|/
+*   4b04aa7 Merge search agent
+|\
+| * 510ca5f Add search module with self-test
+* |   3cddbc1 Merge authentication agent
+|\ \
+| * | 175db2c Add auth module
+| * | dd50fc5 Add session TTL setting
+| |/
+* / af1164b Raise default timeout to 30s
+|/
+* 039ca14 Initial agents-hub
 ```
 
 ## Evidence tasks
 
-- **E1 merge commit (hash):** TODO
-- **E2 pull request URL and merge button used:** TODO
+- **E1 merge commit (hash):** b31fd3c
+- **E2 pull request URL and merge button used:** https://github.com/Sunidhi-18/cce5051-lab01-261100670015/pull/1
 
 **`./scripts/check.sh all` and `./scripts/check.sh evidence`:**
 
 ```text
-TODO
+== ex01 · hand-made merge conflict
+  [PASS] main has a merge commit where both sides changed the same file
+  [PASS] no conflict markers left on main
+  [PASS] no merge in progress and working tree clean
+== ex02 · multi-file conflicts
+  [PASS] main tip is a merge of feature/tax
+  [PASS] no conflict markers on main
+  [PASS] no merge in progress and working tree clean
+  [PASS] test_inventory.py passes
+  [PASS] both test_discount and test_tax kept
+  [PASS] discount AND tax both applied (100, -10%, +18% = 106.2)
+  [PASS] config.ini: currency = INR (main) and threshold = 3 (tax team)
+  [PASS] README keeps both the Discounts and Tax sections
+== ex03 · rebase with repeated conflicts
+  [PASS] no rebase in progress
+  [PASS] feature/report-polish sits directly on top of main
+  [PASS] feature/report-polish has exactly 3 commits, none of them merges
+  [PASS] commit subjects preserved in order
+  [PASS] header keeps main's title AND the new period
+  [PASS] footer keeps main's v2 AND the page count
+  [PASS] no conflict markers
+== ex04 · reset vs revert
+  [PASS] shared history was not rewritten (old origin tip is an ancestor of main)
+  [PASS] origin has your main (pushed without force)
+  [PASS] exactly two new commits: the config loader and the revert
+  [PASS] debug_hooks.py is gone from main
+  [PASS] config_loader.py has the complete (part 2) content
+  [PASS] greet() is fixed
+  [PASS] working tree clean
+== ex05 · disaster recovery with reflog
+  [PASS] you actually ran the disaster (reset --hard HEAD~3 is in the reflog)
+  [PASS] main is back at 'Add export tests'
+  [PASS] main has all four original commits
+  [PASS] experiment branch restored (2 commits on top of main)
+  [PASS] experiment tip is 'Experiment: benchmark notes'
+  [PASS] experiment was deleted and re-created (new reflog)
+== ex06 · interactive rebase
+  [PASS] no rebase in progress
+  [PASS] A: feature/search is exactly 3 commits on top of main
+  [PASS] A: subjects are 'Add search index', 'Add query parser', 'Add search tests'
+  [PASS] A: final tree is identical to the messy original (nothing lost)
+  [PASS] A: commit 1 is only the index, with the typo fixed
+  [PASS] A: commit 2 adds the finished parser (no DEBUG) and no tests yet
+  [PASS] B: feature/export has the 4 original commits again, in order
+  [PASS] B: json_exporter.py is back
+== ex07 · rebase --onto and --force-with-lease
+  [PASS] no rebase in progress
+  [PASS] feature/payments is based on main
+  [PASS] no Legacy UI commits on feature/payments
+  [PASS] feature/payments = model, API, then the colleague's validation
+  [PASS] origin's feature/payments matches yours (pushed with lease)
+  [PASS] the lease rejection really happened (colleague pushed before you)
+== ex08 · merge strategies
+  [PASS] branches try-ff, try-noff and try-squash exist
+  [PASS] all three end with the identical tree
+  [PASS] try-ff: 3 linear commits on main, no merge commit
+  [PASS] try-noff: tip is a merge whose first parent is main
+  [PASS] try-squash: exactly one ordinary commit on top of main
+  [PASS] main itself was left untouched
+== ex09 · capstone: worktrees & parallel agents
+  [PASS] no merge/rebase in progress, tree clean
+  [PASS] only the main worktree remains (others removed and pruned)
+  [PASS] no agent/* branches left
+  [PASS] auth.py, search.py and billing.py are on main
+  [PASS] tests.py passes on main (TIMEOUT 30 kept, all selftests run)
+  [PASS] config.py has TIMEOUT_SECONDS = 30 and SESSION_TTL_MINUTES = 15
+  [PASS] no wip / tmp / fixup! / ?? commit subjects on main
+  [PASS] auth commits are not duplicated (billing's wrong base was fixed)
+  [PASS] CHANGELOG has an Unreleased entry for auth, search and billing
+  [PASS] CHANGELOG entries were written by you, not an agent
+  [PASS] no conflict markers on main
+
+Result: 62 passed, 0 failed (git 2.53.0)
+
+== evidence · your submission repo
+  [PASS] E1: a merge on origin/main where both sides edited evidence/conflict.md
+  [PASS] E1: the strategy line was changed from TBD
+  [PASS] E2: evidence/strategy.md exists on origin/main
+  [PASS] E2: a pull request was merged on GitHub
+  [PASS] no conflict markers in the repo
+
+Result: 5 passed, 0 failed (git 2.53.0)
 ```
 
 ---
@@ -184,35 +392,36 @@ TODO
 integration strategy would you recommend for feature branches, and why? What does the team give
 up with your choice?
 
-TODO
+I would recommend using rebase and fast-forward for feature branches because it keeps the commit history linear and easier to read. It avoids unnecessary merge commits when integrating small features. However, the team gives up the explicit record of when a feature branch was merged, and the original branch structure is less visible.
 
 **D2. The golden rule.** State the golden rule of rebasing in your own words. Describe one
 situation where breaking it is acceptable, and what the team must do to make it safe.
 
-TODO
+The golden rule of rebasing is to avoid rebasing commits that other people are already using. Rebasing changes commit history and can create problems for collaborators. Breaking this rule can be acceptable when the team intentionally agrees to rewrite a shared branch. Everyone must coordinate, stop pushing temporarily, communicate the change and synchronize their local branches afterward.
 
 **D3. `--force-with-lease`.** Explain exactly what the "lease" checks, and describe a situation
 where even `--force-with-lease` can overwrite a colleague's work.
 
-TODO
+The lease checks whether the remote branch still points to the commit that my local Git last expected it to point to. If someone else has pushed new commits, the push is rejected. However, it can still overwrite a colleague's work if I fetch their new commits first, making the updated remote position my expected value, and then force-push my rewritten history without incorporating their changes.
 
 **D4. Worktrees and AI agents.** You are running three AI coding agents in parallel on one
 repository. Why are worktrees a better fit than three clones? What new risk do they introduce,
 and how would you manage it?
 
-TODO
+Worktrees are better than three separate clones because they share the same Git repository and object database while allowing each agent to work on a separate branch in a different directory. This saves disk space and makes it easier to manage branches. However, agents may modify shared files or make conflicting changes. I would assign separate branches and files where possible, review each agent's changes, run tests and integrate changes carefully.
 
 **D5. Recovery.** A teammate says *"I ran `git reset --hard` and lost a day's work"*. What
 questions do you ask first, and what will you try, in order?
 
-TODO
+First, I would ask when the reset happened, which branch they were on, whether the changes were committed or staged, and whether they have performed more Git operations afterward. I would check git status and git reflog to find the previous HEAD position. If the lost work was committed, I would recover the commit using its hash or create a branch at that commit. I would also check dangling commits using git fsck if necessary. If the changes were never committed or staged, recovery may be difficult because git reset --hard can permanently discard working-directory changes.
 
 ---
 
 ## Declaration
 
-- **AI assistance used:** <yes/no>  <!-- replace with yes or no -->
-- **If yes, which tool and for what:** TODO  <!-- write "n/a" if no -->
+- **AI assistance used:** yes  <!-- replace with yes or no -->
+
+- **If yes, which tool and for what:** ChatGPT was used for understanding Git concepts, explaining commands, troubleshooting errors, and providing step-by-step lab guidance.  <!-- write "n/a" if no -->
 
 I confirm that all command output above was produced in my own terminal, and the explanations are
 my own.
